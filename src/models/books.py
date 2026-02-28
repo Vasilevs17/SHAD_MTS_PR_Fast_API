@@ -1,7 +1,14 @@
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
+# Немного изменю код чтобы Pylance не ругался на циклические ссылки
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+from sqlalchemy import String, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import BaseModel
+
+if TYPE_CHECKING:
+    from .sellers import Seller
 
 COUNTER = 0  # Каунтер, иметирующий присвоение id в базе данных
 
@@ -19,3 +26,15 @@ class Book(BaseModel):
     author: Mapped[str] = mapped_column(String(50), nullable=False)
     year: Mapped[int] = mapped_column(nullable=True)
     pages: Mapped[int]
+
+    #Пока делаю nullable=True, чтобы не сломать 
+    # старые books-эндпоинты/тесты на промежуточном этапе
+    seller_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sellers_table.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+
+    # Связь много книг - 1 продавец
+    seller: Mapped["Seller | None"] = relationship(
+        back_populates="books",
+    )

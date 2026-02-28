@@ -6,7 +6,9 @@ from sqlalchemy import select
 from src.models.books import Book
 
 API_V1_URL_PREFIX = "/api/v1/books"
-
+#Обновляем тесты под логику приложения
+#Так как теперь это по бизнес-логике задания
+#Наше приложение - это платформа объявлений о продаже книг 
 
 # Тест на ручку создающую книгу
 @pytest.mark.asyncio()
@@ -31,6 +33,7 @@ async def test_create_book(async_client):
         "author": "Robert Martin",
         "pages": 300,
         "year": 2025,
+        "seller_id": None,
     }
 
 
@@ -43,8 +46,8 @@ async def test_create_book_with_old_year(async_client):
         "year": 1986,
     }
     response = await async_client.post(f"{API_V1_URL_PREFIX}/", json=data)
-
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    # Аналогично и тут поправил тут на новый чтобы тесты без warning были
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 # Тест на ручку получения списка книг
@@ -73,6 +76,7 @@ async def test_get_books(db_session, async_client):
                 "year": 2021,
                 "id": book.id,
                 "pages": 104,
+                "seller_id": None,
             },
             {
                 "title": "Mziri",
@@ -80,6 +84,7 @@ async def test_get_books(db_session, async_client):
                 "year": 2021,
                 "id": book_2.id,
                 "pages": 108,
+                "seller_id": None,
             },
         ]
     }
@@ -107,6 +112,7 @@ async def test_get_single_book(db_session, async_client):
         "year": 2001,
         "pages": 104,
         "id": book.id,
+        "seller_id": None,
     }
 
 
@@ -157,6 +163,9 @@ async def test_update_book(db_session, async_client):
     assert res.pages == 250
     assert res.year == 2024
     assert res.id == book.id
+    #Тут не обязательно, как я пологаю, но добавлю 
+    #лишним по идеи не будет
+    assert res.seller_id is None
 
 
 @pytest.mark.asyncio()
