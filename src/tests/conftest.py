@@ -13,7 +13,7 @@ from icecream import ic
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from src.configurations.settings import settings
-from src.models import books  # noqa
+from src.models import books, sellers # noqa
 from src.models.base import BaseModel
 from src.models.books import Book  # noqa F401
 
